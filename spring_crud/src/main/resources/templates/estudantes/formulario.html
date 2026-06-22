@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title th:text="${paginaTitulo}">Formulario de estudante</title>
+	<style>
+		:root {
+			--bg: #f7f3ea;
+			--panel: rgba(255, 252, 245, 0.96);
+			--ink: #1f2933;
+			--line: #d8cfbe;
+			--accent: #c2410c;
+			--accent-dark: #9a3412;
+			--error-bg: #fee2e2;
+			--error-text: #991b1b;
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			font-family: "Source Sans 3", "Segoe UI", sans-serif;
+			background:
+				linear-gradient(135deg, rgba(194, 65, 12, 0.08), rgba(255, 255, 255, 0)),
+				radial-gradient(circle at top left, #fff7ed 0%, var(--bg) 48%);
+			color: var(--ink);
+		}
+
+		main {
+			max-width: 720px;
+			margin: 0 auto;
+			padding: 40px 20px 64px;
+		}
+
+		.card {
+			background: var(--panel);
+			border-radius: 28px;
+			padding: 28px;
+			border: 1px solid rgba(194, 65, 12, 0.16);
+			box-shadow: 0 18px 50px rgba(120, 53, 15, 0.12);
+		}
+
+		h1 {
+			margin-top: 0;
+			margin-bottom: 8px;
+			font-family: Georgia, serif;
+			font-size: clamp(2rem, 5vw, 2.6rem);
+		}
+
+		p {
+			margin-top: 0;
+			margin-bottom: 24px;
+			color: #57534e;
+		}
+
+		label {
+			display: block;
+			font-weight: 700;
+			margin-bottom: 8px;
+		}
+
+		.campo {
+			margin-bottom: 20px;
+		}
+
+		input,
+		select {
+			width: 100%;
+			padding: 14px 16px;
+			border-radius: 16px;
+			border: 1px solid var(--line);
+			background: #fff;
+			font-size: 1rem;
+		}
+
+		input:focus,
+		select:focus {
+			outline: 2px solid rgba(194, 65, 12, 0.2);
+			border-color: var(--accent);
+		}
+
+		.topo {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 24px;
+		}
+
+		.navegacao {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.erro {
+			margin-top: 8px;
+			padding: 10px 12px;
+			border-radius: 12px;
+			background: var(--error-bg);
+			color: var(--error-text);
+			font-size: 0.92rem;
+		}
+
+		.acoes {
+			display: flex;
+			gap: 12px;
+			flex-wrap: wrap;
+			margin-top: 28px;
+		}
+
+		.botao {
+			border: 0;
+			border-radius: 999px;
+			padding: 13px 20px;
+			font-size: 0.95rem;
+			cursor: pointer;
+			text-decoration: none;
+			transition: transform 0.2s ease, opacity 0.2s ease;
+		}
+
+		.botao:hover {
+			transform: translateY(-1px);
+			opacity: 0.94;
+		}
+
+		.botao-principal {
+			background: var(--accent);
+			color: #fff;
+		}
+
+		.botao-secundario {
+			background: #e7e5e4;
+			color: var(--ink);
+		}
+
+		@media (max-width: 600px) {
+			.card {
+				padding: 22px;
+			}
+
+			.topo {
+				flex-direction: column;
+				align-items: flex-start;
+			}
+
+			.acoes {
+				flex-direction: column;
+			}
+
+			.botao {
+				width: 100%;
+				text-align: center;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<section class="card">
+			<div class="topo">
+				<div>
+					<h1 th:text="${paginaTitulo}"></h1>
+					<p>Preencha os dados do estudante e vincule-o a uma turma cadastrada.</p>
+				</div>
+				<div class="navegacao">
+					<a class="botao botao-secundario" th:href="@{/estudantes}">Estudantes</a>
+					<a class="botao botao-secundario" th:href="@{/turmas}">Turmas</a>
+				</div>
+			</div>
+
+			<form th:object="${estudante}"
+				th:action="${modoEdicao} ? @{/estudantes/{id}(id=${estudante.id})} : @{/estudantes}"
+				method="post">
+				<div class="campo">
+					<label for="id">ID</label>
+					<input id="id" type="text" th:value="${estudante.id}" readonly>
+				</div>
+
+				<div class="campo">
+					<label for="nome">Nome</label>
+					<input id="nome" type="text" th:field="*{nome}" placeholder="Nome completo">
+					<div class="erro" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+				</div>
+
+				<div class="campo">
+					<label for="email">Email</label>
+					<input id="email" type="email" th:field="*{email}" placeholder="nome@dominio.com">
+					<div class="erro" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+				</div>
+
+				<div class="campo">
+					<label for="password">Password</label>
+					<input id="password" type="password" th:field="*{password}" placeholder="Minimo de 6 caracteres">
+					<div class="erro" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+				</div>
+
+				<div class="campo">
+					<label for="turma">Turma</label>
+					<select id="turma" th:field="*{turma.id}">
+						<option value="">Selecione uma turma</option>
+						<option th:each="turma : ${turmas}" th:value="${turma.id}" th:text="${turma.nome}"></option>
+					</select>
+					<div class="erro" th:if="${#fields.hasErrors('turma')}" th:errors="*{turma}"></div>
+				</div>
+
+				<div class="acoes">
+					<button class="botao botao-principal" type="submit" th:text="${modoEdicao} ? 'Atualizar' : 'Salvar'"></button>
+					<a class="botao botao-secundario" th:href="@{/estudantes}">Cancelar</a>
+				</div>
+			</form>
+		</section>
+	</main>
+</body>
+</html>
